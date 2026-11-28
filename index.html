@@ -21,6 +21,30 @@ th,td{border:1px solid #444;padding:8px}
 .modal-content{background:#222;padding:20px;border-radius:8px;max-width:400px;width:90%}
 .print-area{background:white;color:black;padding:10px;font-family:monospace;font-size:12px}
 .product-row{background:#333;padding:12px;margin:8px 0;border-radius:6px}
+
+@media print {
+  body * { visibility: hidden; }
+  #printPreview, #printPreview * { visibility: visible; }
+  #printPreview {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 58mm;
+    margin: 0;
+    padding: 2mm;
+    background: white;
+    color: black;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  .modal, .modal-content, button, label, h3 { display: none !important; }
+  @page { size: 58mm auto; margin: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 10px; }
+  th, td { padding: 1px 2px; text-align: left; }
+  hr { border: none; border-top: 1px dashed #000; margin: 3px 0; }
+  p { margin: 2px 0; }
+}
 </style>
 </head>
 <body>
@@ -170,7 +194,6 @@ function isAfterLastCierre(item){
     if(item && typeof item === 'object' && item.timestamp){
         return Number(item.timestamp) > cutoff;
     }
-    // Items without timestamp are treated as OLD (before the last cierre)
     return false;
 }
 
@@ -400,8 +423,8 @@ function renderPrintPreview(){
     if(!currentTicket) return;
     const include=document.getElementById('includeChicas').checked;
     const c=config;
-    let html=`<div class="print-area">
-    <p style="text-align:center;font-weight:bold">${c.companyName||'Inversiones JYL S.A.C.S'}</p>
+    let html=`<div class="print-area" style="width:58mm;font-family:monospace;font-size:11px;">
+    <p style="text-align:center;font-weight:bold;margin:2px 0;">${c.companyName||'Inversiones JYL S.A.C.S'}</p>
     <p style="text-align:center">RUC: ${c.ruc||'20615614999'}</p>
     <p style="text-align:center">${c.address||'Jr. Yavari 1781'}</p>
     ${c.localName?`<p style="text-align:center">${c.localName}</p>`:''}
