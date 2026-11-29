@@ -22,22 +22,33 @@ th,td{border:1px solid #444;padding:8px}
 .print-area{background:white;color:black;padding:10px;font-family:monospace;font-size:12px}
 .product-row{background:#333;padding:12px;margin:8px 0;border-radius:6px}
 
+@page { size: auto; margin: 0; }
 @media print {
-  body { background:white !important; margin:0; padding:0; }
-  header, nav, main, .modal, button, label, h1, h2, h3, p, section { display: none !important; }
-  #printPreview { display: block !important; }
-  #printPreview * { display: revert !important; }
-  #printPreview {
-    position: static !important;
-    width: 58mm !important;
-    margin: 0 auto !important;
-    padding: 2mm !important;
-    background: white !important;
-    color: black !important;
-    font-family: 'Courier New', Courier, monospace !important;
-    font-size: 11px !important;
+  html, body { background:white !important; margin:0 !important; padding:0 !important; color:black !important; }
+  /* Ocultar todo menos el modal de impresión (NO se puede ocultar el modal: el ticket está dentro) */
+  body > *:not(#printModal) { display:none !important; }
+  #printModal {
+    display:block !important; position:static !important;
+    width:auto !important; height:auto !important; background:none !important;
   }
-  @page { size: 58mm auto; margin: 0; }
+  #printModal .modal-content {
+    display:block !important; background:none !important; padding:0 !important;
+    margin:0 !important; width:auto !important; max-width:none !important; border-radius:0 !important;
+  }
+  #printModal .modal-content > *:not(#printPreview) { display:none !important; }
+  #printPreview {
+    --ticket-font: 19px; /* original 11px. Cambia solo este valor para ajustar */
+    display:block !important; position:static !important;
+    width:var(--paper-width, 58mm) !important; margin:0 !important; padding:2mm !important;
+    background:white !important; color:black !important;
+    font-family:'Courier New', Courier, monospace !important; font-size:var(--ticket-font) !important;
+    box-sizing:border-box !important; overflow-wrap:anywhere; word-break:break-word;
+  }
+  #printPreview .print-area { width:100% !important; padding:0 !important; background:white !important; color:black !important; font-size:var(--ticket-font) !important; }
+  #printPreview p { margin:4px 0 !important; line-height:1.15 !important; }
+  #printPreview .it { margin:6px 0 !important; }
+  #printPreview .it .amt { text-align:right !important; }
+  #printPreview hr { border:0; border-top:1px dashed black; }
 }
 </style>
 </head>
@@ -417,7 +428,8 @@ function renderPrintPreview(){
     if(!currentTicket) return;
     const include=document.getElementById('includeChicas').checked;
     const c=config;
-    let html=`<div class="print-area" style="width:58mm;font-family:monospace;font-size:11px;">
+    document.documentElement.style.setProperty('--paper-width',(c.paperWidth||58)+'mm');
+    let html=`<div class="print-area" style="width:100%;font-family:monospace;">
     <p style="text-align:center;font-weight:bold;margin:2px 0;">${c.companyName||'Inversiones JYL S.A.C.S'}</p>
     <p style="text-align:center">RUC: ${c.ruc||'20615614999'}</p>
     <p style="text-align:center">${c.address||'Jr. Yavari 1781'}</p>
@@ -426,9 +438,9 @@ function renderPrintPreview(){
     <p style="text-align:center">${currentTicket.numeroCompleto}</p>
     <p>Fecha: ${currentTicket.date}</p>
     <p>Cliente: ${currentTicket.clientName}</p><hr>
-    <table style="width:100%"><tr><th>Cant</th><th>Desc</th><th>P.U.</th><th>Imp</th></tr>`;
-    currentTicket.items.forEach(it=>html+=`<tr><td>${it.qty}</td><td>${it.name}</td><td>${it.price.toFixed(2)}</td><td>${it.subtotal.toFixed(2)}</td></tr>`);
-    html+=`</table><hr>
+    <div class="items">`;
+    currentTicket.items.forEach(it=>html+=`<div class="it"><div>${it.qty} x ${it.name}</div><div class="amt">${it.price.toFixed(2)} c/u = ${it.subtotal.toFixed(2)}</div></div>`);
+    html+=`</div><hr>
     <p>OP. EXONERADAS: S/ ${currentTicket.totalProducts.toFixed(2)}</p>
     <p>IGV: S/ 0.00</p>
     <p><strong>TOTAL: S/ ${currentTicket.totalProducts.toFixed(2)}</strong></p>`;
